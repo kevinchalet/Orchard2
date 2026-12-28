@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using OrchardCore.DisplayManagement.Handlers;
+using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.OpenId.Configuration;
 using OrchardCore.OpenId.Settings;
 using OrchardCore.OpenId.ViewModels;
@@ -19,6 +22,36 @@ internal static class OpenIdClientSettingsEditor
 {
     private static readonly char[] _scopeSeparators = [' ', ','];
 
+    /// <summary>
+    /// Builds the editor shapes of the settings, one card each: the general settings, the three flows and the
+    /// advanced settings.
+    /// </summary>
+    public static IEnumerable<ShapeResult> BuildEditorShapes(
+        DisplayDriverBase driver,
+        OpenIdClientSettings settings,
+        IServiceProvider serviceProvider,
+        string position)
+    {
+        (string Differentiator, LocalizationSource Card, string Order)[] cards =
+        [
+            (null, CommonLocalizationSources.General, "10"),
+            ("CodeFlow", OpenIdLocalizationSources.CodeFlow, "20"),
+            ("HybridFlow", OpenIdLocalizationSources.HybridFlow, "30"),
+            ("ImplicitFlow", OpenIdLocalizationSources.ImplicitFlow, "40"),
+            ("Advanced", OpenIdLocalizationSources.Advanced, "50"),
+        ];
+
+        for (var index = 0; index < cards.Length; index++)
+        {
+            var (differentiator, card, order) = cards[index];
+            var shapeType = differentiator is null ? "OpenIdClientSettings_Edit" : $"OpenIdClientSettings_Edit__{differentiator}";
+            var zonePosition = index == 0 ? position : $"{position}.{index}";
+
+            yield return driver.Initialize<OpenIdClientSettingsViewModel>(shapeType, model => Populate(model, settings, serviceProvider))
+                .Location(l => l.Zone("Content", zonePosition).Card(card, order));
+        }
+    }
+
     public static void Populate(OpenIdClientSettingsViewModel model, OpenIdClientSettings settings, IServiceProvider serviceProvider)
     {
         model.DisplayName = settings.DisplayName;
@@ -33,6 +66,7 @@ internal static class OpenIdClientSettingsEditor
         model.SignedOutRedirectUri = settings.SignedOutRedirectUri;
         model.ResponseMode = settings.ResponseMode;
         model.StoreExternalTokens = settings.StoreExternalTokens;
+        model.PushedAuthorizationBehavior = settings.PushedAuthorizationBehavior;
 
         switch (settings.ResponseType)
         {
@@ -79,6 +113,7 @@ internal static class OpenIdClientSettingsEditor
         settings.SignedOutRedirectUri = model.SignedOutRedirectUri;
         settings.ResponseMode = model.ResponseMode;
         settings.StoreExternalTokens = model.StoreExternalTokens;
+        settings.PushedAuthorizationBehavior = model.PushedAuthorizationBehavior;
 
         var useClientSecret = true;
 

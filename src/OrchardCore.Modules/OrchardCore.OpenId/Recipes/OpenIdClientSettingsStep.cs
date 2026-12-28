@@ -70,6 +70,7 @@ public class OpenIdClientSettingsStepModel
     public string ResponseType { get; set; }
     public string ResponseMode { get; set; }
     public bool StoreExternalTokens { get; set; }
+    public OpenIdPushedAuthorizationBehavior PushedAuthorizationBehavior { get; set; } = OpenIdPushedAuthorizationBehavior.UseIfAvailable;
     public ParameterSetting[] Parameters { get; set; }
 
     internal void ApplyTo(OpenIdClientSettings settings, IDataProtectionProvider dataProtectionProvider)
@@ -84,6 +85,7 @@ public class OpenIdClientSettingsStepModel
         settings.SignedOutCallbackPath = SignedOutCallbackPath;
         settings.SignedOutRedirectUri = SignedOutRedirectUri;
         settings.StoreExternalTokens = StoreExternalTokens;
+        settings.PushedAuthorizationBehavior = PushedAuthorizationBehavior;
         settings.Parameters = Parameters ?? [];
         settings.ClientSecretSecretName = ClientSecretSecretName;
         settings.SigningKeySecretName = SigningKeySecretName;

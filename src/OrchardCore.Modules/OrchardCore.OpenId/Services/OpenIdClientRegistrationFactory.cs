@@ -53,6 +53,10 @@ public sealed class OpenIdClientRegistrationFactory
             PostLogoutRedirectUri = CreateRelativeUri(settings.SignedOutCallbackPath, defaultSignedOutCallbackPath),
             ProviderName = providerName,
             ProviderDisplayName = string.IsNullOrWhiteSpace(settings.DisplayName) ? providerName : settings.DisplayName,
+
+            // Note: OpenIddict sends a pushed authorization request when the server exposes a PAR endpoint, unless
+            // it is disabled here. The "Require" behavior is enforced by OpenIdChallengeEventHandler.
+            DisablePushedAuthorizationRequests = settings.PushedAuthorizationBehavior is OpenIdPushedAuthorizationBehavior.Disable,
             Properties =
             {
                 [OpenIdConstants.Client.SettingsProperty] = settings,
