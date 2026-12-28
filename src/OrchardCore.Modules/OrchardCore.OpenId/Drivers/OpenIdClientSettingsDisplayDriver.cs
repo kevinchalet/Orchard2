@@ -85,46 +85,4 @@ public sealed class OpenIdClientSettingsDisplayDriver : SiteDisplayDriver<OpenId
 
         return await EditAsync(site, settings, context);
     }
-
-    private static void PopulateViewModel(OpenIdClientSettings settings, OpenIdClientSettingsViewModel model)
-    {
-        model.DisplayName = settings.DisplayName;
-        model.Scopes = settings.Scopes != null ? string.Join(" ", settings.Scopes) : null;
-        model.Authority = settings.Authority?.AbsoluteUri;
-        model.CallbackPath = settings.CallbackPath;
-        model.ClientId = settings.ClientId;
-        model.ClientSecret = SecretInputViewModel.Create(settings.ClientSecret, settings.ClientSecretSecretName);
-        model.SignedOutCallbackPath = settings.SignedOutCallbackPath;
-        model.SignedOutRedirectUri = settings.SignedOutRedirectUri;
-        model.ResponseMode = settings.ResponseMode;
-        model.StoreExternalTokens = settings.StoreExternalTokens;
-        model.PushedAuthorizationBehavior = settings.PushedAuthorizationBehavior;
-
-        if (settings.ResponseType == OpenIdConnectResponseType.Code)
-        {
-            model.UseCodeFlow = true;
-        }
-        else if (settings.ResponseType == OpenIdConnectResponseType.CodeIdToken)
-        {
-            model.UseCodeIdTokenFlow = true;
-        }
-        else if (settings.ResponseType == OpenIdConnectResponseType.CodeIdTokenToken)
-        {
-            model.UseCodeIdTokenTokenFlow = true;
-        }
-        else if (settings.ResponseType == OpenIdConnectResponseType.CodeToken)
-        {
-            model.UseCodeTokenFlow = true;
-        }
-        else if (settings.ResponseType == OpenIdConnectResponseType.IdToken)
-        {
-            model.UseIdTokenFlow = true;
-        }
-        else if (settings.ResponseType == OpenIdConnectResponseType.IdTokenToken)
-        {
-            model.UseIdTokenTokenFlow = true;
-        }
-
-        model.Parameters = JConvert.SerializeObject(settings.Parameters, JOptions.CamelCase);
-    }
 }

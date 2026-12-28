@@ -128,9 +128,9 @@ public class OpenIdClientRegistrationTests
     {
         using var rsa = RSA.Create(2048);
         var secretManager = new Mock<ISecretManager>();
-        secretManager.Setup(manager => manager.GetSecretAsync<TextSecret>("ClientSecret"))
+        secretManager.Setup(manager => manager.GetSecretAsync("ClientSecret"))
             .ReturnsAsync(new TextSecret { Text = "secret-from-store" });
-        secretManager.Setup(manager => manager.GetSecretAsync<RsaKeySecret>("SigningKey"))
+        secretManager.Setup(manager => manager.GetSecretAsync("SigningKey"))
             .ReturnsAsync(new RsaKeySecret
             {
                 PublicKey = Convert.ToBase64String(rsa.ExportRSAPublicKey()),

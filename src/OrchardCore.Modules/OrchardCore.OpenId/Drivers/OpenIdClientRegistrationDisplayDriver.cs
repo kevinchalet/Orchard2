@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Localization;
 using OrchardCore.DisplayManagement.Handlers;
 using OrchardCore.DisplayManagement.Views;
+using OrchardCore.Localization;
 using OrchardCore.OpenId.Services;
 using OrchardCore.OpenId.Settings;
 using OrchardCore.OpenId.ViewModels;
@@ -52,17 +53,13 @@ public sealed class OpenIdClientRegistrationDisplayDriver : DisplayDriver<OpenId
 
     public override IDisplayResult Edit(OpenIdClientRegistration registration, BuildEditorContext context)
     {
-        return Combine(
-            Initialize<OpenIdClientRegistrationNameViewModel>("OpenIdClientRegistrationName_Edit", model =>
-            {
-                model.Name = registration.Name;
-                model.IsNew = context.IsNew;
-            }).Location("Content:1"),
-            Initialize<OpenIdClientSettingsViewModel>("OpenIdClientSettings_Edit", model =>
-            {
-                OpenIdClientSettingsEditor.Populate(model, registration, _serviceProvider);
-            }).Location("Content:2")
-        );
+        var name = Initialize<OpenIdClientRegistrationNameViewModel>("OpenIdClientRegistrationName_Edit", model =>
+        {
+            model.Name = registration.Name;
+            model.IsNew = context.IsNew;
+        }).Location(l => l.Zone("Content", "1").Card(CommonLocalizationSources.General, "10"));
+
+        return Combine(OpenIdClientSettingsEditor.BuildEditorShapes(this, registration, _serviceProvider, "2").Prepend(name));
     }
 
     public override async Task<IDisplayResult> UpdateAsync(OpenIdClientRegistration registration, UpdateEditorContext context)
